@@ -1,0 +1,346 @@
+---
+// A live, composed thumbnail: real UI from each project floating on its own
+// aurora. Layers carry data-depth for pointer parallax (motion.ts).
+import Aurora from './Aurora.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  variant?: 'card' | 'hero';
+  eager?: boolean;
+}
+const { project, variant = 'card', eager = false } = Astro.props;
+const { stage, palette } = project;
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<div class:list={['stage', `stage--${stage}`, `stage--${variant}`]} data-stage>
+  <Aurora palette={palette} speed={variant === 'hero' ? 0.8 : 1} />
+
+  {stage === 'motiv' && (
+    <>
+      <div class="layer win w-main" data-depth="14" style="--fd:0s">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">app.luvio.io/home</span></div>
+        <img src="/work/motiv/cover.webp" alt="" loading={loading} width="1048" height="990" />
+      </div>
+      <div class="layer chip c-tl" data-depth="34" style="--fd:-2s">
+        <span class="status ok"></span>Pipeline · <b>Ready</b>
+      </div>
+      <div class="layer chip c-r" data-depth="42" style="--fd:-4s">
+        <span class="k">This month</span>
+        <b class="num">$<span data-count="270.07" data-decimals="2">270.07</span></b>
+      </div>
+      <div class="layer chip c-bl steps" data-depth="26" style="--fd:-1s">
+        {[1, 2, 3, 4, 5].map((n) => <span class="step" style={`--i:${n}`}>{n}</span>)}
+      </div>
+    </>
+  )}
+
+  {stage === 'creditbook' && (
+    <>
+      <div class="layer win w-main" data-depth="12" style="--fd:0s">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">lms.creditbook.pk</span></div>
+        <img src="/work/creditbook/cover.webp" alt="" loading={loading} width="982" height="649" />
+      </div>
+      <div class="layer panel w-side" data-depth="30" style="--fd:-3s">
+        <img src="/work/creditbook/cover-mobile.webp" alt="" loading={loading} width="444" height="593" />
+      </div>
+      <div class="layer chip c-bl" data-depth="44" style="--fd:-1.5s">
+        <span class="k">Disbursement time</span>
+        <b class="num down">−<span data-count="70">70</span>%</b>
+      </div>
+    </>
+  )}
+
+  {stage === 'musee' && (
+    <>
+      <div class="layer phone p-l" data-depth="18" style="--fd:-2s">
+        <img src="/work/musee/s-route-1.webp" alt="" loading={loading} width="325" height="704" />
+      </div>
+      <div class="layer phone p-r" data-depth="18" style="--fd:-4s">
+        <img src="/work/musee/s-wrap.webp" alt="" loading={loading} width="325" height="704" />
+      </div>
+      <div class="layer phone p-c" data-depth="34" style="--fd:0s" data-cycle>
+        <img src="/work/musee/s-exhibit-1.webp" alt="" loading={loading} width="325" height="704" class="on" />
+        <img src="/work/musee/s-start-2.webp" alt="" loading="lazy" width="325" height="704" />
+        <img src="/work/musee/s-onboard.webp" alt="" loading="lazy" width="325" height="704" />
+      </div>
+      <div class="layer chip c-tl" data-depth="46" style="--fd:-1s">
+        <span class="k">Navigation gap</span><b class="num"><span data-count="100">100</span>%</b>
+      </div>
+    </>
+  )}
+
+  {stage === 'hrblock' && (
+    <>
+      <div class="layer win w-main" data-depth="12" style="--fd:0s">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">hrblock.ca/find-an-office</span></div>
+        <img src="/work/hrblock/ui-locator.webp" alt="" loading={loading} width="1400" height="1113" />
+      </div>
+      <div class="layer win w-side" data-depth="30" style="--fd:-3s">
+        <div class="chrome"><i></i><i></i><i></i></div>
+        <img src="/work/hrblock/ui-calculator.webp" alt="" loading={loading} width="1400" height="856" />
+      </div>
+      <div class="layer chip c-tl" data-depth="44" style="--fd:-1.5s">
+        <span class="k">Mobile sessions</span><b class="num"><span data-count="58">58</span>%</b>
+      </div>
+    </>
+  )}
+
+  {stage === 'longmont' && (
+    <>
+      <div class="layer win w-main" data-depth="12" style="--fd:0s">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">longmontcolorado.gov</span></div>
+        <img src="/work/longmont/ui-hero.webp" alt="" loading={loading} width="973" height="638" />
+      </div>
+      <div class="layer panel w-side" data-depth="30" style="--fd:-3s">
+        <img src="/work/longmont/ui-resources.webp" alt="" loading={loading} width="969" height="476" />
+      </div>
+      <div class="layer chip c-tl" data-depth="44" style="--fd:-1.5s">
+        <span class="status ok"></span>ADA compliant
+      </div>
+    </>
+  )}
+</div>
+
+<style>
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    border-radius: inherit;
+  }
+  .layer {
+    position: absolute;
+    will-change: transform;
+    transition: transform 0.9s var(--ease-out);
+  }
+  /* idle float — the inner element floats, the outer layer takes parallax */
+  .layer > * {
+    animation: none;
+  }
+  .layer {
+    --float: 1;
+  }
+  .win,
+  .panel,
+  .phone,
+  .chip {
+    animation: float 7s ease-in-out infinite;
+    animation-delay: var(--fd, 0s);
+  }
+  @keyframes float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -1.4cqh; }
+  }
+  :global([data-inview='false']) .layer {
+    animation-play-state: paused;
+  }
+
+  /* ── Window chrome ── */
+  .win,
+  .panel {
+    border-radius: clamp(6px, 1.4cqw, 14px);
+    background: #fff;
+    box-shadow: var(--shadow-ui);
+    overflow: hidden;
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.55cqw;
+    height: max(14px, 3.4cqw);
+    padding: 0 1.4cqw;
+    background: #f7f6f3;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .chrome i {
+    width: max(4px, 0.85cqw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #dcd8d0;
+  }
+  .chrome i:first-child { background: #ff6159; }
+  .chrome i:nth-child(2) { background: #ffbd2e; }
+  .chrome i:nth-child(3) { background: #28c941; }
+  .url {
+    margin-left: auto;
+    margin-right: auto;
+    font-family: var(--mono);
+    font-size: max(6px, 1.1cqw);
+    color: #8b8477;
+    background: #fff;
+    border-radius: 99px;
+    padding: 0.2cqw 1.6cqw;
+    transform: translateX(-2cqw);
+  }
+  .win img,
+  .panel img,
+  .phone img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* ── Chips ── */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9cqw;
+    padding: 1.1cqw 1.7cqw;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px) saturate(1.4);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 8px 24px -8px rgba(0, 0, 0, 0.25);
+    font-family: var(--mono);
+    font-size: max(9px, 1.55cqw);
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .chip .k {
+    color: var(--ink-3);
+    text-transform: uppercase;
+    font-size: 0.82em;
+    letter-spacing: 0.06em;
+  }
+  .chip .num {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 1.25em;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip .num.down {
+    color: var(--ok);
+  }
+  .status {
+    width: 0.9cqw;
+    min-width: 6px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--ok);
+    animation: ping 2.2s var(--ease-out) infinite;
+  }
+
+  /* ── Phones ── */
+  .phone {
+    width: 21cqw;
+    aspect-ratio: 325 / 704;
+    border-radius: 3.6cqw;
+    padding: 0.8cqw;
+    background: #1a1814;
+    box-shadow: var(--shadow-ui);
+  }
+  .phone img {
+    border-radius: 2.9cqw;
+    height: 100%;
+    object-fit: cover;
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 1.9cqw;
+    left: 50%;
+    width: 6.5cqw;
+    height: 1.8cqw;
+    translate: -50% 0;
+    border-radius: 99px;
+    background: #1a1814;
+    z-index: 2;
+  }
+  [data-cycle] {
+    position: absolute;
+  }
+  [data-cycle] img {
+    position: absolute;
+    inset: 0.8cqw;
+    width: calc(100% - 1.6cqw);
+    height: calc(100% - 1.6cqw);
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-out);
+  }
+  [data-cycle] img.on {
+    opacity: 1;
+  }
+
+  /* ── Compositions ── */
+  .stage--motiv .w-main { left: 17%; top: 15%; width: 66%; }
+  .stage--motiv .c-tl { left: 6%; top: 9%; }
+  .stage--motiv .c-r { right: 5%; top: 34%; flex-direction: column; align-items: flex-start; gap: 0.2cqw; border-radius: 1.6cqw; }
+  .stage--motiv .c-bl { left: 7%; bottom: 12%; }
+  .steps { gap: 0.6cqw; padding: 0.9cqw; }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 3.2cqw;
+    min-width: 18px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-size: 0.8em;
+    background: #eee9df;
+    color: var(--ink-3);
+    animation: stepfill 6s steps(1) infinite;
+    animation-delay: calc(var(--i) * 0.9s);
+  }
+  @keyframes stepfill {
+    0% { background: #eee9df; color: var(--ink-3); }
+    15% { background: #10b981; color: #fff; }
+    88% { background: #10b981; color: #fff; }
+    100% { background: #eee9df; color: var(--ink-3); }
+  }
+
+  .stage--creditbook .w-main { left: 5%; top: 20%; width: 76%; }
+  .stage--creditbook .w-side { right: 5%; top: 38%; width: 30%; }
+  .stage--creditbook .c-bl { left: 7%; top: 7%; flex-direction: column; align-items: flex-start; gap: 0.2cqw; border-radius: 1.6cqw; }
+  .stage--card.stage--creditbook .w-main { top: 24%; }
+
+  .stage--musee .phone { width: min(27cqw, 34cqh); }
+  .stage--musee .p-c { left: 50%; top: 19%; translate: -50% 0; z-index: 2; }
+  .stage--musee .p-l { left: 11%; top: 27%; rotate: -9deg; }
+  .stage--musee .p-r { right: 11%; top: 27%; rotate: 9deg; }
+  @keyframes floatc {
+    0%, 100% { translate: -50% 0; }
+    50% { translate: -50% -1.4cqh; }
+  }
+  .stage--musee .p-c { animation-name: floatc; }
+  .stage--musee .phone::before { width: 30%; height: 3.2%; top: 3%; }
+  .stage--musee .phone { border-radius: min(4.4cqw, 5.5cqh); padding: min(1cqw, 1.2cqh); }
+  .stage--musee .phone img,
+  .stage--musee [data-cycle] img { border-radius: min(3.6cqw, 4.5cqh); }
+  .stage--musee [data-cycle] img { inset: min(1cqw, 1.2cqh); width: calc(100% - 2 * min(1cqw, 1.2cqh)); height: calc(100% - 2 * min(1cqw, 1.2cqh)); }
+  .stage--musee .c-tl { left: 6%; top: 9%; flex-direction: column; align-items: flex-start; gap: 0.2cqw; border-radius: 1.6cqw; }
+
+  .stage--hrblock .w-main { left: 6%; top: 13%; width: 62%; }
+  .stage--hrblock .w-side { right: 5%; top: 42%; width: 47%; }
+  .stage--hrblock .c-tl { right: 6%; top: 9%; flex-direction: column; align-items: flex-start; gap: 0.2cqw; border-radius: 1.6cqw; }
+
+  .stage--longmont .w-main { left: 7%; top: 13%; width: 62%; }
+  .stage--longmont .w-side { right: 5%; top: 50%; width: 46%; }
+  .stage--longmont .c-tl { right: 6%; top: 10%; }
+
+  /* Wide, short stages (full-width card, case-study hero): spread out */
+  @container (min-aspect-ratio: 17 / 10) {
+    .stage--motiv .w-main { left: 30%; width: 40%; top: 12%; }
+    .stage--motiv .c-tl { left: 14%; top: 18%; }
+    .stage--motiv .c-r { right: 16%; top: 36%; }
+    .stage--motiv .c-bl { left: 16%; bottom: 18%; }
+    .stage--creditbook .w-main { left: 14%; width: 54%; top: 16%; }
+    .stage--creditbook .w-side { right: 14%; width: 22%; top: 30%; }
+    .stage--creditbook .c-bl { left: 9%; top: auto; bottom: 12%; }
+    .stage--musee .phone { width: min(16cqw, 34cqh); }
+    .stage--musee .p-l { left: 27%; }
+    .stage--musee .p-r { right: 27%; }
+    .stage--musee .c-tl { left: 10%; top: 14%; }
+    .stage--hrblock .w-main { left: 14%; width: 46%; top: 12%; }
+    .stage--hrblock .w-side { right: 12%; width: 36%; top: 34%; }
+    .stage--hrblock .c-tl { right: 9%; top: 12%; }
+    .stage--longmont .w-main { left: 12%; width: 42%; top: 14%; }
+    .stage--longmont .w-side { right: 11%; width: 36%; top: 44%; }
+    .stage--longmont .c-tl { right: 12%; top: 16%; }
+    .chip { font-size: max(10px, 1.05cqw); padding: 0.8cqw 1.2cqw; }
+    .chrome { height: max(14px, 2.2cqw); }
+    .url { font-size: max(6px, 0.8cqw); }
+  }
+
+</style>

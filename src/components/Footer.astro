@@ -1,0 +1,158 @@
+---
+import { links } from '../data/projects';
+import Aurora from './Aurora.astro';
+const year = new Date().getFullYear();
+---
+
+<footer id="contact" class="foot">
+  <div class="wrap frame">
+    <div class="cta rule cross">
+      <div class="glow"><Aurora palette={{ c1: '#f5f2ec', c2: '#ffd6a3', c3: '#f7a24b', c4: '#ee5a2b' }} grid={false} /></div>
+      <p class="eyebrow" data-reveal>Say hello</p>
+      <h2 class="big display" data-reveal style="--d:.08s">
+        Open to roles where <em>research</em><br class="br" /> meets high-impact design.
+      </h2>
+      <div class="actions" data-reveal style="--d:.16s">
+        <button class="email" type="button" data-copy={links.email} aria-label={`Copy email address ${links.email}`}>
+          <span class="addr">{links.email}</span>
+          <span class="copy" aria-hidden="true"><span class="c1">Copy</span><span class="c2">Copied ✓</span></span>
+        </button>
+        <a class="pill" href={`mailto:${links.email}`}>Email me</a>
+        <a class="pill" href={links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="pill" href={links.resume} target="_blank" rel="noopener">Resume ↗</a>
+      </div>
+    </div>
+    <div class="base rule cross">
+      <span class="eyebrow">© {year} Junaid Rana</span>
+      <span class="eyebrow">Toronto, ON · <span data-clock>--:--</span></span>
+      <button class="eyebrow motion" type="button" data-motion-toggle aria-pressed="true">
+        <span class="ico" aria-hidden="true"></span><span data-motion-label>Pause motion</span>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    margin-top: 0;
+  }
+  .cta {
+    position: relative;
+    padding: clamp(72px, 12vw, 160px) clamp(20px, 5vw, 64px) clamp(56px, 8vw, 96px);
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0.55;
+    mask-image: radial-gradient(80% 90% at 85% 110%, #000 20%, transparent 70%);
+    pointer-events: none;
+  }
+  .glow :global(.aurora) {
+    background: transparent;
+  }
+  .big {
+    position: relative;
+    margin-top: 18px;
+    font-size: clamp(44px, 7.4vw, 112px);
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+  @media (max-width: 700px) {
+    .br { display: none; }
+  }
+  .actions {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 44px;
+  }
+  .email {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    height: 52px;
+    padding: 0 8px 0 22px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: clamp(15px, 1.6vw, 18px);
+    letter-spacing: -0.01em;
+    transition: transform 0.4s var(--ease-spring), background 0.3s;
+  }
+  .email:hover {
+    transform: translateY(-2px);
+    background: #000;
+  }
+  .email:active {
+    transform: scale(0.97);
+  }
+  .copy {
+    position: relative;
+    display: grid;
+    height: 36px;
+    min-width: 92px;
+    padding: 0 14px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    overflow: hidden;
+  }
+  .c1,
+  .c2 {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    transition: transform 0.45s var(--ease-spring), opacity 0.3s;
+  }
+  .c2 {
+    transform: translateY(120%);
+    opacity: 0;
+    color: #b8f5c9;
+  }
+  .email.copied .c1 {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  .email.copied .c2 {
+    transform: none;
+    opacity: 1;
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px clamp(20px, 5vw, 64px) 28px;
+  }
+  .motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin: -6px -10px;
+    border-radius: 99px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .motion:hover {
+    background: rgba(22, 19, 15, 0.06);
+    color: var(--ink);
+  }
+  .ico {
+    width: 10px;
+    height: 10px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 3px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) 100% 0 / 3px 100% no-repeat;
+  }
+  :global(html[data-motion='off']) .ico {
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+</style>

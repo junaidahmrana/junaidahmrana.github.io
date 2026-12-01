@@ -1,0 +1,215 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Aurora from '../components/Aurora.astro';
+import { projects, otherProjects, experience } from '../data/projects';
+
+const spans = ['wide', 'narrow', 'narrow', 'wide', 'full'] as const;
+---
+
+<Base>
+  <Hero />
+
+  <section id="work" class="work" aria-labelledby="work-title">
+    <div class="wrap frame">
+      <div class="sec-head">
+        <h2 id="work-title" class="h-section" data-reveal>Selected <em>work</em></h2>
+        <p class="eyebrow count" data-reveal style="--d:.1s">({String(projects.length).padStart(2, '0')}) case studies · 2022 — 2025</p>
+      </div>
+      <div class="grid">
+        {projects.map((p, i) => <WorkCard project={p} index={i} span={spans[i]} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="live rule" aria-labelledby="live-title">
+    <div class="wrap frame">
+      <div class="sec-head small">
+        <h2 id="live-title" class="h-section" data-reveal>Shipped &amp; <em>live</em></h2>
+        <p class="eyebrow" data-reveal style="--d:.1s">Products you can use today</p>
+      </div>
+      <div class="live-grid">
+        {otherProjects.map((o, i) => (
+          <a class="live-card" href={o.href} target="_blank" rel="noopener" data-reveal style={`--d:${i * 0.08}s`}>
+            <div class="live-thumb">
+              <Aurora palette={o.palette} grid={false} />
+              <img src={o.img} alt={`${o.name} app screens`} loading="lazy" />
+            </div>
+            <div class="live-meta">
+              <span class="live-name">{o.name}</span>
+              <span class="eyebrow">{o.kind} · {o.year}</span>
+              <span class="go" aria-hidden="true">↗</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="about rule" aria-labelledby="about-title">
+    <div class="wrap frame about-grid">
+      <div class="about-copy">
+        <p class="eyebrow" data-reveal>About</p>
+        <h2 id="about-title" class="h-section" data-reveal style="--d:.05s">
+          From <em>advertising</em> to the messy middle of product.
+        </h2>
+        <p class="body" data-reveal style="--d:.1s">
+          My career began in visual design and advertising, where I developed a strong grasp of{' '}
+          <span class="mark">brand growth and high-fidelity craft.</span> I’ve since spent years in the fast-paced world of
+          startups across travel and finance in Pakistan, and inside a venture studio in Calgary.
+        </p>
+        <p class="body" data-reveal style="--d:.15s">
+          Now in Toronto, I’m pursuing a Master of Information in UX Design at the University of Toronto, focused on bridging{' '}
+          <span class="mark">data-backed logic and impactful interaction.</span>
+        </p>
+        <a href="/about/" class="pill solid" data-reveal style="--d:.2s">More about me →</a>
+      </div>
+      <ol class="xp" aria-label="Experience">
+        {experience.map((x, i) => (
+          <li data-reveal style={`--d:${i * 0.07}s`}>
+            <span class="eyebrow when">{x.when}</span>
+            <div>
+              <p class="role">{x.role}</p>
+              <p class="org">{x.org}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .work {
+    border-bottom: 1px solid var(--line);
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: clamp(64px, 9vw, 120px) clamp(18px, 3vw, 36px) clamp(28px, 4vw, 48px);
+  }
+  .sec-head.small {
+    padding-top: clamp(56px, 7vw, 96px);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(40px, 5vw, 64px) clamp(16px, 2vw, 28px);
+    padding: 0 clamp(14px, 2vw, 24px) clamp(64px, 8vw, 112px);
+  }
+
+  .live-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 28px);
+    padding: 0 clamp(14px, 2vw, 24px) clamp(56px, 7vw, 96px);
+  }
+  @media (max-width: 700px) {
+    .live-grid { grid-template-columns: 1fr; }
+  }
+  .live-thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .live-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+    transition: transform 1s var(--ease-out);
+  }
+  .live-card:hover .live-thumb img {
+    transform: scale(1.04);
+  }
+  .live-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 16px 4px 0;
+  }
+  .live-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    line-height: 1;
+  }
+  .go {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    transition: transform 0.5s var(--ease-spring), background 0.3s, color 0.3s;
+  }
+  .live-card:hover .go {
+    transform: rotate(45deg);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .about {
+    border-bottom: 1px solid var(--line);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding: clamp(64px, 9vw, 120px) clamp(18px, 3vw, 36px);
+  }
+  @media (min-width: 960px) {
+    .about-grid { grid-template-columns: 1.25fr 1fr; gap: 80px; }
+  }
+  .about-copy .h-section {
+    margin: 14px 0 28px;
+    max-width: 14ch;
+  }
+  .body {
+    max-width: 54ch;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    margin-bottom: 18px;
+  }
+  .about-copy .pill {
+    margin-top: 12px;
+  }
+  .xp {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-self: end;
+  }
+  .xp li {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .xp li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .when {
+    padding-top: 4px;
+  }
+  .role {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .org {
+    margin-top: 4px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+</style>

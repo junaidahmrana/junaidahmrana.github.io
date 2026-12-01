@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.claude/
+# Raw, full-size image originals (optimized copies live in public/)
+source/

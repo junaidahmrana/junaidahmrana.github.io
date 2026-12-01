@@ -1,0 +1,268 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stage from '../../components/Stage.astro';
+import Blocks from '../../components/case/Blocks.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { project: p, index: i, next: projects[(i + 1) % projects.length] },
+  }));
+}
+const { project, index, next } = Astro.props;
+const sections = project.blocks.filter((b) => b.type === 'section') as { id: string; title: string }[];
+const pal = project.palette;
+const style = `--c1:${pal.c1};--c2:${pal.c2};--c3:${pal.c3};--c4:${pal.c4}`;
+const ogImage: Record<string, string> = {
+  motiv: '/work/motiv/thumb.webp',
+  creditbook: '/work/creditbook/thumb.webp',
+  musee: '/work/musee/thumb.webp',
+  hrblock: '/work/hrblock/hero.webp',
+  longmont: '/work/longmont/thumb.webp',
+};
+---
+
+<Base title={`${project.title} — ${project.client} · Junaid Rana`} description={project.summary} image={ogImage[project.stage]}>
+  <article class="case" style={style}>
+    <div class="wrap frame">
+      <div class="topline">
+        <a href="/#work" class="back eyebrow"><span aria-hidden="true">←</span> All work</a>
+        <span class="eyebrow">Case study {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+      </div>
+
+      <header class="head">
+        <div class="h-left">
+          <p class="eyebrow client" data-reveal>{project.client} · {project.year}</p>
+          <h1 class="display title" data-reveal style="--d:.05s">{project.title}</h1>
+        </div>
+        <div class="h-right">
+          <p class="summary" data-reveal style="--d:.12s">{project.summary}</p>
+          <dl class="facts" data-reveal style="--d:.18s">
+            {project.facts.map((f) => (
+              <div>
+                <dt class="eyebrow">{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </header>
+
+      <div class="hero-stage" transition:name={`thumb-${project.slug}`}>
+        <Stage project={project} variant="hero" eager />
+      </div>
+
+      <div class="body">
+        <aside class="toc-col">
+          <nav class="toc" data-toc aria-label="On this page">
+            <p class="eyebrow">On this page</p>
+            <ol>
+              {sections.map((s, i) => (
+                <li><a href={`#${s.id}`}><span class="tn">{String(i + 1).padStart(2, '0')}</span>{s.title}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
+        <div class="content">
+          <Blocks blocks={project.blocks} />
+        </div>
+      </div>
+    </div>
+
+    <a class="next rule" href={`/work/${next.slug}/`}>
+      <div class="wrap frame next-in">
+        <div class="next-copy">
+          <span class="eyebrow">Next case study →</span>
+          <span class="display next-title">{next.title}</span>
+          <span class="eyebrow">{next.client} · {next.year}</span>
+        </div>
+        <div class="next-thumb" transition:name={`thumb-${next.slug}`}>
+          <Stage project={next} />
+        </div>
+      </div>
+    </a>
+  </article>
+</Base>
+
+<style>
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px clamp(18px, 3vw, 36px);
+    border-bottom: 1px solid var(--line);
+  }
+  .back {
+    display: inline-flex;
+    gap: 8px;
+    color: var(--ink);
+    transition: gap 0.3s var(--ease-out);
+  }
+  .back:hover {
+    gap: 12px;
+  }
+  .head {
+    display: grid;
+    gap: 32px;
+    padding: clamp(40px, 6vw, 88px) clamp(18px, 3vw, 36px) clamp(32px, 4vw, 56px);
+  }
+  @media (min-width: 1000px) {
+    .head {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 64px;
+    }
+  }
+  .client {
+    color: var(--ember);
+  }
+  .title {
+    margin-top: 16px;
+    font-size: clamp(44px, 6vw, 92px);
+    text-wrap: balance;
+  }
+  .summary {
+    font-size: 17.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin: 26px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .facts div {
+    padding: 14px 12px 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts div:nth-child(2n) {
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  dd {
+    margin: 6px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .hero-stage {
+    position: relative;
+    margin: 0 clamp(10px, 1.6vw, 20px);
+    aspect-ratio: 16 / 8.4;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  @media (max-width: 700px) {
+    .hero-stage { aspect-ratio: 4 / 3.4; }
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: clamp(56px, 7vw, 100px) clamp(18px, 3vw, 36px) clamp(72px, 9vw, 120px);
+  }
+  @media (min-width: 1040px) {
+    .body {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 72px;
+    }
+  }
+  .content {
+    max-width: 880px;
+    min-width: 0;
+  }
+  .toc-col {
+    display: none;
+  }
+  @media (min-width: 1040px) {
+    .toc-col { display: block; }
+  }
+  .toc {
+    position: sticky;
+    top: 96px;
+  }
+  .toc ol {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+  }
+  .toc a {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    padding: 7px 0 7px 16px;
+    font-size: 14px;
+    color: var(--ink-3);
+    transition: color 0.25s;
+  }
+  .toc a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--ember);
+    transform: scaleY(0);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .toc a:hover {
+    color: var(--ink);
+  }
+  .toc a.active {
+    color: var(--ink);
+  }
+  .toc a.active::before {
+    transform: scaleY(1);
+  }
+  .tn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding-top: 2px;
+    color: var(--ink-3);
+  }
+
+  .next {
+    display: block;
+    border-bottom: 1px solid var(--line);
+  }
+  .next-in {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: clamp(48px, 6vw, 80px) clamp(18px, 3vw, 36px);
+  }
+  @media (min-width: 900px) {
+    .next-in { grid-template-columns: 1fr 420px; }
+  }
+  .next-copy {
+    display: grid;
+    gap: 14px;
+  }
+  .next-title {
+    font-size: clamp(36px, 4.6vw, 64px);
+    max-width: 16ch;
+    text-wrap: balance;
+    transition: color 0.3s;
+  }
+  .next:hover .next-title {
+    color: var(--ember);
+  }
+  .next-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 0.7s var(--ease-out);
+  }
+  .next:hover .next-thumb {
+    transform: scale(1.02) rotate(-1deg);
+  }
+</style>

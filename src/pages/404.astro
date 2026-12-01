@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found — Junaid Rana">
+  <section class="nf">
+    <div class="wrap frame inner">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="display">This page took a <em>wrong turn</em> at the lobby.</h1>
+      <p class="muted">Even Mūsee couldn’t route you here. Let’s get you back to the good stuff.</p>
+      <a class="pill solid" href="/">Back home →</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .inner {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+    padding: clamp(80px, 14vw, 180px) clamp(18px, 3vw, 36px);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    font-size: clamp(44px, 7vw, 100px);
+    max-width: 14ch;
+  }
+  h1 em { font-style: italic; }
+</style>

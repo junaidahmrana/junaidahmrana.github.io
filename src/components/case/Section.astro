@@ -1,0 +1,482 @@
+---
+// One case-study section, in the "statement band + media | copy split" format.
+import type { Block } from '../../data/projects';
+import { inline } from '../../lib/inline';
+
+interface Props {
+  id: string;
+  index: number;
+  title: string;
+  blocks: Block[];
+}
+const { id, index, title, blocks } = Astro.props;
+
+const MEDIA = new Set(['image', 'gallery', 'phones', 'tabs', 'compare']);
+const lead = blocks.find((b) => b.type === 'lead') as { type: 'lead'; text: string } | undefined;
+const media = blocks.filter((b) => MEDIA.has(b.type));
+const copy = blocks.filter((b) => !MEDIA.has(b.type) && b !== lead);
+const statement = (lead?.text ?? title).replace(/==|\*\*/g, '');
+
+const splitStat = (v: string) => {
+  const m = v.match(/^([^\d]*)([\d.]+)(.*)$/);
+  return m ? { pre: m[1], num: m[2], post: m[3] } : { pre: '', num: '', post: v };
+};
+const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<section id={id} class="case-section" data-section data-title={title} aria-labelledby={`h-${id}`}>
+  <!-- Statement band -->
+  <div class="band band--rule-bottom">
+    <div class="band__column rule-band">
+      <span class="label num">{String(index + 1).padStart(2, '0')} — {title}</span>
+      <p class="statement reveal" id={`h-${id}`} role="heading" aria-level="2">{statement}</p>
+    </div>
+  </div>
+
+  {copy.length > 0 && (
+  <div class="band band--rule-bottom">
+    <div class:list={['band__column', media.length ? 'split' : 'close']}>
+      {media.length > 0 && (
+        <div class="media-col">
+          <div class="media-stick">
+            {media.map((b) => {
+              if (b.type === 'image')
+                return (
+                  <figure class="m-fig reveal">
+                    <div class:list={['m-frame', { tint: b.tint || b.frame === 'browser' }]}>
+                      {b.frame === 'browser' && <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>}
+                      <img src={b.src} alt={b.alt} loading="lazy" decoding="async" />
+                    </div>
+                    {b.caption && <figcaption>{b.caption}</figcaption>}
+                  </figure>
+                );
+              if (b.type === 'gallery')
+                return (
+                  <figure class="m-fig reveal">
+                    <div class={`m-gal g-${b.images.length > 2 ? 3 : 2}`}>
+                      {b.images.map((im) => <img src={im.src} alt={im.alt} loading="lazy" decoding="async" />)}
+                    </div>
+                    {b.caption && <figcaption>{b.caption}</figcaption>}
+                  </figure>
+                );
+              if (b.type === 'phones')
+                return (
+                  <figure class="m-fig reveal"><div class="m-phones">{b.screens.map((s) => <div class="ph"><img src={s.src} alt={s.alt} loading="lazy" /></div>)}</div></figure>
+                );
+              if (b.type === 'compare')
+                return (
+                  <figure class="m-fig reveal">
+                    <div class="compare" data-compare style="--pos:50%">
+                      <img src={b.after.src} alt={b.after.label} loading="lazy" />
+                      <img class="before" src={b.before.src} alt={b.before.label} loading="lazy" />
+                      <span class="handle" aria-hidden="true"><span>⟷</span></span>
+                      <span class="lbl l label">{b.before.label}</span>
+                      <span class="lbl r label">{b.after.label}</span>
+                      <input type="range" min="0" max="100" value="50" aria-label={`Compare ${b.before.label} and ${b.after.label}`} />
+                    </div>
+                    {b.caption && <figcaption>{b.caption}</figcaption>}
+                  </figure>
+                );
+              if (b.type === 'tabs') {
+                const u = uid(b.label);
+                const phone = b.items.some((it) => it.phone);
+                return (
+                  <div class:list={['tabs reveal', { 'tabs--phone': phone }]} data-tabs>
+                    <div class="tablist" role="tablist" aria-label={b.label}>
+                      {b.items.map((it, i) => (
+                        <button type="button" role="tab" id={`${u}-t${i}`} aria-controls={`${u}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                          {it.label}
+                        </button>
+                      ))}
+                    </div>
+                    {b.items.map((it, i) => (
+                      <div class="panel" role="tabpanel" id={`${u}-p${i}`} aria-labelledby={`${u}-t${i}`} hidden={i !== 0}>
+                        <div class="m-frame tint">
+                          {it.phone ? (
+                            <div class="ph big"><img src={it.src} alt={it.alt} loading="lazy" /></div>
+                          ) : (
+                            <>
+                              <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+                              <img src={it.src} alt={it.alt} loading="lazy" />
+                            </>
+                          )}
+                        </div>
+                        {it.text && <p class="ptext" set:html={inline(it.text)} />}
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+              return null;
+            })}
+          </div>
+        </div>
+      )}
+
+      <div class="copy-col">
+        {lead && <h3 class="label copy-title">{title}</h3>}
+        {copy.map((b) => {
+          switch (b.type) {
+            case 'p':
+              return <p class="p reveal" set:html={inline(b.text)} />;
+            case 'hmw':
+              return (
+                <div class="hmw reveal">
+                  <span class="label">{b.label ?? 'Problem statement'}</span>
+                  <p set:html={inline(b.text)} />
+                </div>
+              );
+            case 'quote':
+              return (
+                <figure class="quote reveal">
+                  <blockquote set:html={`“${inline(b.text)}”`} />
+                  {b.by && <figcaption class="label">— {b.by}</figcaption>}
+                </figure>
+              );
+            case 'bullets':
+              return <ul class="bullets reveal">{b.items.map((t) => <li set:html={inline(t)} />)}</ul>;
+            case 'list':
+              return (
+                <table class="tbl reveal">
+                  <tbody>
+                    {b.items.map((it, i) => (
+                      <tr>
+                        <th scope="row">{b.numbered && <span class="n">{String(i + 1).padStart(2, '0')}</span>}<span set:html={inline(it.title)} /></th>
+                        <td set:html={inline(it.text)} />
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              );
+            case 'stats':
+              return (
+                <div class="stats reveal">
+                  {b.items.map((s) => {
+                    const { pre, num, post } = splitStat(s.value);
+                    const dec = num.includes('.') ? num.split('.')[1].length : 0;
+                    return (
+                      <div class="stat">
+                        <p class="sv">{pre}{num && <span data-count={num} data-decimals={dec}>{num}</span>}<span class="post">{post}</span></p>
+                        <p class="sl">{s.label}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            case 'tradeoffs':
+              return (
+                <table class="tbl tbl--trade reveal">
+                  <thead><tr><th scope="col" class="label">Decision</th><th scope="col" class="label">Upside / tradeoff</th></tr></thead>
+                  <tbody>
+                    {b.items.map((t) => (
+                      <tr>
+                        <th scope="row">{t.title}</th>
+                        <td><p><b class="up">+</b> {t.upside}</p><p><b class="down">−</b> {t.tradeoff}</p></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              );
+            default:
+              return null;
+          }
+        })}
+      </div>
+    </div>
+  </div>
+  )}
+
+  {copy.length === 0 && media.length > 0 && (
+    <div class="band band--rule-bottom">
+      <div class="band__column close">
+        <div class="copy-col">
+          {media.map((b) => b.type === 'image' && (
+            <figure class="m-fig reveal"><div class="m-frame"><img src={b.src} alt={b.alt} loading="lazy" /></div>{b.caption && <figcaption>{b.caption}</figcaption>}</figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+
+<style>
+  .case-section { scroll-margin-top: calc(var(--header-total) + 51px); }
+
+  /* Statement band */
+  .rule-band {
+    min-height: 248px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 22px;
+    padding: 48px 0;
+    text-align: center;
+  }
+  .num { color: #8a8a8a; font-size: 11px; }
+  .statement {
+    width: 770px;
+    font-family: var(--caps);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: 21.9px;
+    line-height: 30px;
+    letter-spacing: 0.2278px;
+    text-transform: uppercase;
+    color: #000;
+    text-wrap: balance;
+  }
+
+  /* Split: media column (832) | copy column */
+  .split {
+    display: grid;
+    grid-template-columns: 832px 1fr;
+  }
+  .split::before {
+    content: '';
+    position: absolute;
+    left: 832px;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--rule);
+  }
+  .media-col {
+    padding: 74px 52px;
+  }
+  .media-stick {
+    position: sticky;
+    top: calc(var(--header-total) + 51px + 40px);
+    display: grid;
+    gap: 40px;
+  }
+  .copy-col {
+    padding: 74px 80px 80px 55px;
+    max-width: 782px;
+  }
+  .close .copy-col {
+    max-width: none;
+    width: 733px;
+    margin-left: 466px;
+    padding-inline: 0;
+  }
+  .copy-title {
+    margin-bottom: 28px;
+  }
+
+  /* Copy blocks */
+  .copy-col > * + * { margin-top: 26px; }
+  .copy-col > .copy-title + * { margin-top: 0; }
+  .p {
+    font-size: 20px;
+    line-height: 30px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .p :global(strong) { color: var(--ink); font-weight: 700; }
+  .hmw {
+    padding: 26px 28px 30px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f4ffd0, #e7ff7d);
+  }
+  .hmw p {
+    margin-top: 12px;
+    font-size: 26px;
+    line-height: 34px;
+    color: #000;
+    text-wrap: balance;
+  }
+  .quote {
+    padding-left: 24px;
+    border-left: 3px solid var(--pink);
+  }
+  .quote blockquote {
+    margin: 0;
+    font-style: italic;
+    font-size: 24px;
+    line-height: 34px;
+    color: #000;
+  }
+  .quote figcaption { margin-top: 10px; color: #8a8a8a; font-size: 11px; }
+  .bullets {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 20px;
+    line-height: 30px;
+    color: var(--muted);
+  }
+  .bullets li + li { margin-top: 8px; }
+
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--rule);
+  }
+  .tbl th,
+  .tbl td {
+    border: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+    padding: 20px 24px;
+    font-weight: 300;
+  }
+  .tbl th[scope='row'] {
+    width: 234px;
+    font-size: 19px;
+    line-height: 26px;
+    color: #000;
+    font-weight: 400;
+  }
+  .tbl td {
+    font-size: 17px;
+    line-height: 26px;
+    color: var(--muted);
+  }
+  .tbl thead th { padding-block: 16px; font-size: 11px; color: #696969; }
+  .n {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--caps);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--green);
+  }
+  .tbl--trade td p + p { margin-top: 8px; }
+  .up, .down {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    margin-right: 6px;
+    font-family: var(--sans);
+    font-size: 13px;
+  }
+  .up { background: #dafbe1; color: var(--green); }
+  .down { background: #fff1c2; color: #9a6700; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    border: 1px solid var(--rule);
+  }
+  .stat { padding: 24px 22px; }
+  .stat + .stat { border-left: 1px solid var(--rule); }
+  .sv {
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -1.5px;
+    color: #000;
+    font-variant-numeric: tabular-nums;
+  }
+  .post { font-size: 0.55em; margin-left: 2px; }
+  .sl { margin-top: 10px; font-size: 15px; line-height: 21px; color: var(--muted); }
+
+  /* Media */
+  .m-fig img {
+    width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+  .m-frame.tint {
+    padding: 28px;
+    border-radius: 14px;
+    background:
+      radial-gradient(90% 120% at 0% 0%, var(--c2), transparent 60%),
+      radial-gradient(90% 120% at 100% 100%, var(--c3), transparent 65%),
+      var(--c1);
+  }
+  .m-frame.tint img { box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.35); }
+  .chrome {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    background: #f7f6f3;
+    border-radius: 8px 8px 0 0;
+  }
+  .chrome + img { border-radius: 0 0 8px 8px; }
+  .chrome i { width: 8px; height: 8px; border-radius: 50%; background: #ff6159; }
+  .chrome i:nth-child(2) { background: #ffbd2e; }
+  .chrome i:nth-child(3) { background: #28c941; }
+  figcaption {
+    margin-top: 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    color: #8a8a8a;
+  }
+  .m-gal { display: grid; gap: 12px; }
+  .g-2 { grid-template-columns: 1fr 1fr; }
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .m-phones { display: flex; justify-content: center; gap: 16px; }
+  .ph {
+    width: 30%;
+    aspect-ratio: 325 / 704;
+    padding: 6px;
+    border-radius: 28px;
+    background: #1a1814;
+  }
+  .ph img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; box-shadow: none; }
+  .ph.big { width: 260px; margin-inline: auto; }
+
+  /* Tabs */
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-bottom: 18px;
+    border: 1px solid var(--rule);
+  }
+  .tablist button {
+    flex: 1 1 auto;
+    padding: 14px 12px;
+    font-family: var(--caps);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a3a3a3;
+    transition: color 0.3s, background 0.3s;
+  }
+  .tablist button + button { border-left: 1px solid var(--rule); }
+  .tablist button:hover { color: #696969; }
+  .tablist button[aria-selected='true'] { color: #000; background: var(--lime); }
+  .ptext {
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--muted);
+  }
+
+  /* Compare */
+  .compare { position: relative; overflow: hidden; border-radius: 8px; user-select: none; }
+  .compare img { border-radius: 0; box-shadow: none; }
+  .compare .before { position: absolute; inset: 0; height: 100%; object-fit: cover; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+  .handle span {
+    position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--label); box-shadow: 0 4px 14px -4px #0006; font-size: 16px;
+  }
+  .lbl { position: absolute; top: 12px; padding: 4px 9px; border-radius: 99px; background: #000; color: #fff; font-size: 10px; pointer-events: none; }
+  .lbl.l { left: 12px; }
+  .lbl.r { right: 12px; }
+  .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+
+  @media (width <= 1023px) {
+    .statement { width: auto; padding: 0 20px; font-size: 17px; line-height: 24px; }
+    .split { grid-template-columns: 1fr; }
+    .split::before { display: none; }
+    .media-col { padding: 24px 16px 0; }
+    .media-stick { position: static; }
+    .copy-col, .close .copy-col { width: auto; margin: 0; padding: 32px 20px 40px; }
+    .p, .bullets { font-size: 18px; line-height: 28px; }
+    .tbl th[scope='row'] { width: 38%; font-size: 16px; }
+    .tbl th, .tbl td { padding: 14px; }
+    .tbl td { font-size: 15px; line-height: 23px; }
+    .stat + .stat { border-left: 0; border-top: 1px solid var(--rule); }
+    .sv { font-size: 44px; }
+  }
+</style>

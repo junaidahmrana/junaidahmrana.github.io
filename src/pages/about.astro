@@ -1,258 +1,190 @@
 ---
 import Base from '../layouts/Base.astro';
-import Aurora from '../components/Aurora.astro';
-import { experience, links } from '../data/projects';
+import { links } from '../data/projects';
 
-const stack = ['Figma', 'Framer', 'Miro', 'Notion', 'Google Analytics', 'Hotjar', 'Slack', 'ChatGPT / Custom GPTs', 'Adobe Suite', 'Astro & code'];
-const principles = [
-  { t: 'Content before pixels', d: 'I write out what a screen has to hold before I draw it. Structure decides most of the value.' },
-  { t: 'Design for the real constraint', d: 'Manual checks, two-week sprints, missing infrastructure — I design around reality, not the ideal.' },
-  { t: 'Make the invisible visible', d: 'Status, cost, progress, history. Most of my work is giving people a place to see what’s going on.' },
+const rows = [
+  { role: 'Master of Information, UX Design', org: 'University of Toronto', year: 'Now' },
+  { role: 'Product Designer', org: 'Motiv Digital', year: '2024–25' },
+  { role: 'Product & Marketing Designer', org: 'CreditBook', year: '2021–23' },
+  { role: 'Marketing Designer', org: 'FindMyAdventure', year: '2020–21' },
+];
+const photos = [
+  { src: '/about/portrait.webp', alt: 'Portrait of Junaid Rana', cls: 'p-tall' },
+  { src: '/work/musee/thumb.webp', alt: 'Mūsee app screens', cls: '' },
+  { src: '/work/creditbook/thumb.webp', alt: 'CreditBook loan management system', cls: '' },
+  { src: '/work/motiv/thumb.webp', alt: 'Luvio dashboard for Motiv', cls: 'p-wide' },
+  { src: '/work/longmont/thumb.webp', alt: 'City of Longmont website', cls: '' },
+  { src: '/work/hrblock/hero.webp', alt: 'H&R Block website', cls: '' },
 ];
 ---
 
-<Base title="About — Junaid Rana, Product Designer" description="Junaid Rana is a Toronto-based product designer with 4+ years across fintech, travel, and venture-studio startups, now pursuing a Master of Information in UX at the University of Toronto.">
-  <section class="intro">
-    <div class="wrap frame grid">
-      <div class="copy">
-        <p class="eyebrow" data-reveal>About</p>
-        <h1 class="display title" data-reveal style="--d:.05s">
-          I design where <em>visual storytelling</em> meets <em>strategic</em> product thinking.
-        </h1>
-        <p class="body" data-reveal style="--d:.12s">
-          By blending media studies with user-centric research, I create digital experiences that are{' '}
-          <span class="mark">aesthetically grounded</span> but also purpose-built to truly resonate.
-        </p>
-        <dl class="facts" data-reveal style="--d:.18s">
-          <div><dt class="eyebrow">Experience</dt><dd>4+ years</dd></div>
-          <div><dt class="eyebrow">Based in</dt><dd>Toronto, ON</dd></div>
-          <div><dt class="eyebrow">Status</dt><dd><span class="dot"></span> Available</dd></div>
-        </dl>
+<Base title="About Junaid Rana | Product Design" description="Junaid Rana is a Toronto-based product designer with 4+ years across fintech, travel and venture-studio startups, now pursuing a Master of Information in UX at the University of Toronto.">
+  <div class="band band--rule-bottom">
+    <div class="band__column about">
+      <div class="left">
+        <h1 class="hello">Hi there! <span class="chip">I’m Junaid</span></h1>
+        <div class="bio">
+          <p>
+            My career began in <span class="mark">visual design and advertising</span>, where I developed a strong grasp of brand
+            growth and high-fidelity aesthetics. I’ve spent years in the fast-paced world of startups across travel and finance
+            in Pakistan, and inside a venture studio in Calgary.
+          </p>
+          <p>
+            I cultivate a design philosophy where visual storytelling and strategic product thinking converge — blending media
+            studies with user-centric research to make experiences that are aesthetically grounded and purpose-built.
+          </p>
+          <p>
+            Now based in Toronto, I’m pursuing a <span class="mark">Master of Information in UX Design</span> at the University of
+            Toronto, focusing on bridging the gap between data-backed logic and impactful interaction.
+          </p>
+          <p>
+            You can find me on <a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>, or reach me at
+            <a href={`mailto:${links.email}`}>{links.email}</a>.
+          </p>
+        </div>
+
+        <div class="xp">
+          <div class="xp-head">
+            <span class="label">Experience</span>
+            <span class="resume">View my <a href={links.resume} target="_blank" rel="noopener">Resume</a></span>
+          </div>
+          <table>
+            <tbody>
+              {rows.map((r) => (
+                <tr class="reveal">
+                  <td>{r.role}</td>
+                  <td>{r.org}</td>
+                  <td>{r.year}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <figure class="portrait" data-reveal style="--d:.1s">
-        <div class="pglow"><Aurora palette={{ c1: '#f5e6d8', c2: '#ffd6a3', c3: '#f7a24b', c4: '#ee5a2b' }} grid={false} /></div>
-        <img src="/about/portrait.webp" alt="Portrait of Junaid Rana" width="512" height="512" />
-        <figcaption class="eyebrow">Toronto · 2025</figcaption>
-      </figure>
-    </div>
-  </section>
 
-  <section class="story rule">
-    <div class="wrap frame two">
-      <p class="eyebrow">.hello</p>
-      <div>
-        <p class="lead" data-reveal>
-          My career began in <span class="mark">visual design and advertising</span>, where I developed a strong grasp of brand growth and high-fidelity aesthetics.
-        </p>
-        <p class="body" data-reveal>
-          I’ve spent years navigating the fast-paced world of startups across travel and finance in Pakistan, and working within a venture studio in Calgary — shipping internal tools, fintech products, and websites for organizations like H&amp;R Block and the City of Longmont.
-        </p>
-        <p class="body" data-reveal>
-          Now back in Toronto, I’m pursuing a Master of Information in UX Design at the University of Toronto, focusing on bridging the gap between <span class="mark">data-backed logic and impactful interaction.</span>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="rule">
-    <div class="wrap frame two">
-      <p class="eyebrow">How I work</p>
-      <ol class="princ">
-        {principles.map((p, i) => (
-          <li data-reveal style={`--d:${i * 0.07}s`}>
-            <span class="eyebrow pn">{String(i + 1).padStart(2, '0')}</span>
-            <h2>{p.t}</h2>
-            <p>{p.d}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="rule">
-    <div class="wrap frame two">
-      <p class="eyebrow">Experience</p>
-      <ol class="xp">
-        {experience.map((x, i) => (
-          <li data-reveal style={`--d:${i * 0.06}s`}>
-            <span class="eyebrow when">{x.when}</span>
-            <div>
-              <h2>{x.role}</h2>
-              <p class="org">{x.org}</p>
-              <p class="txt">{x.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="rule">
-    <div class="wrap frame two">
-      <p class="eyebrow">Toolkit</p>
-      <ul class="stack">
-        {stack.map((s, i) => <li data-reveal style={`--d:${i * 0.03}s`}>{s}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="rule">
-    <div class="wrap frame two last">
-      <p class="eyebrow">Elsewhere</p>
-      <div class="links" data-reveal>
-        <a class="pill solid" href={links.resume} target="_blank" rel="noopener">Download resume ↗</a>
-        <a class="pill" href={links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a class="pill" href="/#work">See my work</a>
+      <div class="right">
+        <div class="photos">
+          {photos.map((p, i) => (
+            <figure class={`ph reveal ${p.cls}`} style={`--reveal-delay:${i * 60}ms`}>
+              <img src={p.src} alt={p.alt} loading={i < 2 ? 'eager' : 'lazy'} />
+            </figure>
+          ))}
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 </Base>
 
 <style>
-  .grid {
+  .about {
     display: grid;
-    gap: 48px;
-    padding: clamp(48px, 7vw, 100px) clamp(18px, 3vw, 36px);
+    grid-template-columns: 832px 1fr;
   }
-  @media (min-width: 980px) {
-    .grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr); align-items: end; gap: 72px; }
-  }
-  .title {
-    margin: 16px 0 28px;
-    font-size: clamp(44px, 6vw, 88px);
-    text-wrap: balance;
-  }
-  .title em { font-style: italic; }
-  .body {
-    max-width: 56ch;
-    font-size: 17.5px;
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-  .body + .body { margin-top: 16px; }
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 36px 0 0;
-    border-block: 1px solid var(--line);
-  }
-  .facts div { padding: 16px 0; }
-  .facts div + div { padding-left: 18px; border-left: 1px solid var(--line); }
-  dd {
-    margin: 6px 0 0;
-    font-family: var(--serif);
-    font-size: 28px;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .portrait {
-    position: relative;
-    margin: 0;
-  }
-  .pglow {
+  .about::before {
+    content: '';
     position: absolute;
-    inset: 8% -6% -6% 8%;
-    border-radius: 28px;
-    overflow: hidden;
+    left: 832px;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--rule);
   }
-  .portrait img {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: 24px;
-    box-shadow: var(--shadow-ui);
-    transform: rotate(-2deg);
-    transition: transform 0.8s var(--ease-spring);
+  .left {
+    padding: 72px 60px 0 56px;
   }
-  .portrait:hover img { transform: rotate(0deg) scale(1.01); }
-  .portrait figcaption {
-    position: relative;
-    margin-top: 18px;
-  }
-
-  .two {
-    display: grid;
-    gap: 20px;
-    padding: clamp(48px, 6vw, 88px) clamp(18px, 3vw, 36px);
-  }
-  @media (min-width: 900px) {
-    .two { grid-template-columns: 220px minmax(0, 1fr); gap: 72px; }
-  }
-  .last { padding-bottom: clamp(56px, 7vw, 100px); }
-  .lead {
+  .hello {
     font-family: var(--serif);
-    font-size: clamp(28px, 3vw, 40px);
-    line-height: 1.2;
-    max-width: 26ch;
-    margin-bottom: 24px;
+    font-weight: 700;
+    font-size: 72px;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: #000;
   }
+  .chip {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 18px 8px;
+    border-radius: 14px;
+    background: var(--sky);
+    font-weight: 300;
+    font-size: 52px;
+    rotate: -2deg;
+  }
+  .bio {
+    margin-top: 40px;
+    max-width: 640px;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--ink);
+  }
+  .bio p + p { margin-top: 18px; }
+  .bio a { color: #0969da; text-decoration: underline; text-underline-offset: 3px; }
 
-  .princ {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
+  .xp {
+    margin: 56px -60px 0 -56px;
+    border-top: 1px solid var(--rule);
   }
-  .princ li {
-    padding: 24px;
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow: 0 0 0 1px var(--line);
-  }
-  .pn { color: var(--ember); }
-  .princ h2 {
-    margin: 14px 0 10px;
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: 26px;
-    line-height: 1.1;
-  }
-  .princ p { font-size: 15px; color: var(--ink-2); }
-
-  .xp { list-style: none; margin: 0; padding: 0; }
-  .xp li {
-    display: grid;
-    grid-template-columns: 130px 1fr;
-    gap: 18px;
-    padding: 24px 0;
-    border-top: 1px solid var(--line);
-  }
-  .xp li:last-child { border-bottom: 1px solid var(--line); }
-  @media (max-width: 560px) { .xp li { grid-template-columns: 1fr; gap: 6px; } }
-  .when { padding-top: 6px; }
-  .xp h2 {
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: 30px;
-    line-height: 1.05;
-  }
-  .org { margin-top: 4px; font-weight: 500; }
-  .txt { margin-top: 8px; color: var(--ink-2); max-width: 60ch; }
-
-  .stack {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .xp-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    height: 74px;
+    padding: 0 60px 0 56px;
+    border-bottom: 1px solid var(--rule);
   }
-  .stack li {
-    padding: 10px 16px;
-    border-radius: 99px;
-    border: 1px solid var(--line-strong);
-    font-size: 15px;
-    transition: background 0.25s, color 0.25s, transform 0.4s var(--ease-spring);
+  .resume { font-size: 18px; }
+  .resume a { color: #0969da; text-decoration: underline; text-underline-offset: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
   }
-  .stack li:hover {
-    background: var(--ink);
-    color: var(--paper);
-    transform: translateY(-2px) rotate(-2deg);
+  td {
+    height: 74px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 18px;
+    color: var(--muted);
   }
-  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  td:first-child { padding-left: 56px; color: #000; width: 46%; }
+  td + td { border-left: 1px solid var(--rule); }
+  td:last-child { width: 130px; }
+
+  .right {
+    padding: 72px 52px 72px;
+  }
+  .photos {
+    position: sticky;
+    top: calc(var(--header-total) + 40px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .ph {
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--paper);
+    aspect-ratio: 4 / 3;
+  }
+  .ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-pop);
+  }
+  .ph:hover img { transform: scale(1.04); }
+  .p-tall { grid-row: span 2; aspect-ratio: auto; }
+  .p-wide { grid-column: span 2; aspect-ratio: 16 / 8; }
+
+  @media (width <= 1023px) {
+    .about { grid-template-columns: 1fr; }
+    .about::before { display: none; }
+    .left { padding: 40px 20px 0; }
+    .hello { font-size: 44px; }
+    .chip { font-size: 32px; display: inline-block; margin: 8px 0 0; }
+    .xp { margin: 40px -20px 0; }
+    .xp-head { padding: 0 20px; }
+    td { padding: 14px 12px; height: auto; font-size: 15px; }
+    td:first-child { padding-left: 20px; }
+    .right { padding: 24px 16px 40px; }
+    .photos { position: static; }
+  }
 </style>

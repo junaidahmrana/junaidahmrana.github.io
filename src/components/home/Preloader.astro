@@ -1,0 +1,43 @@
+---
+// Intro: a wordmark on mint whose letters swell into two giant lines,
+// then the panel wipes away to reveal the hero. Driven by home.ts.
+const word = 'junaid';
+---
+
+<div class="preloader" data-preloader-el aria-hidden="true">
+  <div class="word" data-word>
+    {[...word].map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch}</span>)}
+  </div>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--mint);
+    overflow: hidden;
+    display: none;
+    clip-path: inset(0 0 0 0);
+  }
+  :global(html[data-preloader]) .preloader { display: block; }
+  .word {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: flex;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -1px;
+    color: #6fd0ff;
+    opacity: 0;
+  }
+  .ch {
+    display: inline-block;
+    transform-origin: 50% 55%;
+    will-change: transform;
+  }
+</style>

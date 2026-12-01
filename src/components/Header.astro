@@ -1,0 +1,166 @@
+---
+import { links } from '../data/projects';
+const path = Astro.url.pathname;
+// Each link gets its own hand-drawn hover mark (original SVG scribbles).
+const items = [
+  { label: 'Work', href: '/#work', w: 139, art: 'lime', current: path === '/' },
+  { label: 'About', href: '/about/', w: 153, art: 'sky', current: path.startsWith('/about') },
+  { label: 'Resume', href: links.resume, w: 122, art: 'pink', external: true },
+];
+---
+
+<header class="band band--rule-bottom site-header">
+  <div class="band__column inner">
+    <a href="/" class="logo" aria-label="Junaid Rana — home"><span>jr</span></a>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" data-burger>
+      <span></span><span></span>
+    </button>
+    <nav class="nav" aria-label="Primary" data-nav>
+      {items.map((it) => (
+        <a
+          class="nav-link"
+          href={it.href}
+          style={`--w:${it.w}px`}
+          aria-current={it.current ? 'page' : undefined}
+          {...(it.external ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          <svg class={`art art--${it.art}`} viewBox="0 0 120 44" aria-hidden="true">
+            {it.art === 'lime' && <path d="M8 26c6-14 22-19 44-18 25 1 47 3 58 12 6 6-2 14-20 16-27 3-58 2-75-1C4 33 4 30 8 26Z" />}
+            {it.art === 'sky' && <path d="M5 20C14 7 41 5 63 6c22 1 45 4 51 13 4 8-9 16-33 18-24 2-55 1-68-4C2 30 1 25 5 20Z" />}
+            {it.art === 'pink' && <path d="M10 14c18-8 52-9 74-7 18 2 30 7 28 15-2 9-19 15-46 16-23 1-49-1-56-6-8-6-10-13 0-18Z" />}
+          </svg>
+          <span class="txt">{it.label}{it.external && ' ↗'}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+  }
+  .inner {
+    display: flex;
+    align-items: stretch;
+    height: var(--header-h);
+    padding-left: 20px;
+  }
+  .logo {
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 39.31px;
+    height: 39.31px;
+    border-radius: 50%;
+    rotate: -2deg;
+    background: radial-gradient(circle at 35% 30%, #ffb07a, #ee5a2b 60%, #c8381a);
+    box-shadow: inset 0 0 0 3px #000, 0 2px 0 #000;
+    transition: rotate 0.4s var(--ease-pop);
+  }
+  .logo span {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1;
+    color: #fff;
+    -webkit-text-stroke: 0.6px #000;
+    padding-bottom: 2px;
+  }
+  .logo:hover { rotate: 8deg; }
+  .nav {
+    display: flex;
+    margin-left: auto;
+  }
+  .nav-link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--w);
+    border-left: 1px solid var(--rule);
+    font-family: var(--caps);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16.8px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--nav-ink);
+  }
+  .txt { position: relative; z-index: 2; }
+  .art {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 104px;
+    translate: -50% -50%;
+    rotate: -3deg;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.1s ease-out;
+  }
+  .art--lime { fill: var(--lime); }
+  .art--sky { fill: var(--sky); rotate: 2deg; }
+  .art--pink { fill: #ffc8e6; }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover .art { opacity: 1; }
+  }
+  .nav-link[data-preview] .art { opacity: 1; }
+  .burger { display: none; }
+
+  @media (width <= 1023px) {
+    .logo { width: 32px; height: 32px; }
+    .logo span { font-size: 16px; }
+    .burger {
+      display: grid;
+      place-content: center;
+      gap: 5px;
+      width: 56px;
+      margin-left: auto;
+      border-left: 1px solid var(--rule);
+    }
+    .burger span {
+      display: block;
+      width: 18px;
+      height: 1.5px;
+      background: #000;
+      transition: transform 0.24s var(--ease-pop);
+    }
+    .burger[aria-expanded='true'] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+    .burger[aria-expanded='true'] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+    .nav {
+      position: absolute;
+      top: 100%;
+      right: -1px;
+      left: -1px;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-top: 0;
+      box-shadow: 0 8px 12px #0000000d;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.24s var(--ease-pop), transform 0.24s var(--ease-pop);
+    }
+    .nav[data-open] {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .nav-link {
+      width: auto;
+      height: 52px;
+      place-items: center start;
+      padding-inline: 32px;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+    }
+    .art { left: 32px; translate: -12px -50%; }
+  }
+</style>

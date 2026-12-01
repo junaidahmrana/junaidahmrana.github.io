@@ -2,28 +2,35 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Page not found — Junaid Rana">
-  <section class="nf">
-    <div class="wrap frame inner">
-      <p class="eyebrow">Error 404</p>
-      <h1 class="display">This page took a <em>wrong turn</em> at the lobby.</h1>
-      <p class="muted">Even Mūsee couldn’t route you here. Let’s get you back to the good stuff.</p>
-      <a class="pill solid" href="/">Back home →</a>
+<Base title="Page not found | Junaid Rana">
+  <div class="band band--rule-bottom">
+    <div class="band__column nf">
+      <p class="label">Error 404</p>
+      <h1>This page took a wrong turn <span class="chip">at the lobby</span></h1>
+      <p class="sub">Even Mūsee couldn’t route you here.</p>
+      <a class="back" href="/">← Back to the homepage</a>
     </div>
-  </section>
+  </div>
 </Base>
 
 <style>
-  .inner {
+  .nf {
     display: grid;
-    justify-items: start;
+    justify-items: center;
     gap: 22px;
-    padding: clamp(80px, 14vw, 180px) clamp(18px, 3vw, 36px);
-    border-bottom: 1px solid var(--line);
+    padding: 160px 24px;
+    text-align: center;
   }
   h1 {
-    font-size: clamp(44px, 7vw, 100px);
-    max-width: 14ch;
+    font-weight: 300;
+    font-size: 62px;
+    line-height: 1.25;
+    letter-spacing: -1.86px;
+    color: #000;
+    max-width: 16ch;
   }
-  h1 em { font-style: italic; }
+  .chip { background: var(--lime); border-radius: 14px; padding: 0 16px; }
+  .sub { font-size: 20px; color: var(--muted); }
+  .back { font-size: 20px; text-decoration: underline; text-underline-offset: 4px; }
+  @media (width <= 1023px) { h1 { font-size: 36px; letter-spacing: -1px; } .nf { padding: 80px 20px; } }
 </style>

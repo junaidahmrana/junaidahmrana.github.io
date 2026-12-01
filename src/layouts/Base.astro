@@ -1,6 +1,5 @@
 ---
-import { ClientRouter } from 'astro:transitions';
-import Nav from '../components/Nav.astro';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
 
@@ -11,10 +10,11 @@ interface Props {
 }
 const {
   title = 'Junaid Rana — Product Designer, Toronto',
-  description = 'Junaid Rana is a product designer in Toronto who leads 0→1 product launches and designs for fluid interaction. Case studies from Motiv, CreditBook, H&R Block, City of Longmont and the University of Toronto.',
-  image = '/work/motiv/cover.webp',
+  description = 'Junaid Rana is a product designer in Toronto who leads 0→1 product launches. Case studies from Motiv, CreditBook, H&R Block, City of Longmont and the University of Toronto.',
+  image = '/work/motiv/thumb.webp',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome = Astro.url.pathname === '/';
 ---
 
 <!doctype html>
@@ -27,34 +27,55 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f5f2ec" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Decide motion + JS state before first paint, so nothing flashes. -->
+    <style is:inline>
+      html[data-preloader]::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: #a8f8f0;
+      }
+      html[data-preloader] body { overflow: hidden; }
+    </style>
     <script is:inline>
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
-        var saved = null;
-        try { saved = localStorage.getItem('motion'); } catch (e) {}
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        d.dataset.motion = saved || (reduce ? 'off' : 'on');
+        try { if (sessionStorage.getItem('motion-paused') === '1') d.setAttribute('data-motion-paused', ''); } catch (e) {}
+        if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var n = 0;
+        try {
+          n = parseInt(sessionStorage.getItem('preloader-loads') || '0', 10) || 0;
+          sessionStorage.setItem('preloader-loads', String(n + 1));
+        } catch (e) {}
+        if (n % 3 !== 0) return;
+        d.setAttribute('data-preloader', '');
+        // Safety net: never leave a blank mint screen if the script is slow.
+        setTimeout(function () {
+          if (!document.querySelector('.preloader[data-mounted]')) d.removeAttribute('data-preloader');
+        }, 2500);
       })();
     </script>
-    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Nav />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer />
+    {isHome && <slot name="preloader" />}
+    <div class="page">
+      <slot name="before" />
+      <Header />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
     <script>
-      import '../scripts/motion';
+      import '../scripts/site';
     </script>
   </body>
 </html>

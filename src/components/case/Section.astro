@@ -22,9 +22,38 @@ const splitStat = (v: string) => {
   return m ? { pre: m[1], num: m[2], post: m[3] } : { pre: '', num: '', post: v };
 };
 const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+// Pair each copy block with the media item that follows it, so the pinned
+// text can highlight the paragraph for whichever image is on screen.
+const pairOf = new Map<Block, number>();
+{
+  let k = 0;
+  let pending: Block[] = [];
+  for (const b of blocks) {
+    if (b === lead) continue;
+    if (MEDIA.has(b.type)) {
+      pending.forEach((c) => pairOf.set(c, k));
+      pending = [];
+      k++;
+    } else pending.push(b);
+  }
+  pending.forEach((c) => pairOf.set(c, Math.max(0, k - 1)));
+}
+const paired = media.length > 1 && new Set(copy.map((b) => pairOf.get(b))).size > 1;
+const tracked = media.length > 1;
+const stepOf = (b: Block) => {
+  switch (b.type) {
+    case 'tabs': return { title: b.label, desc: `${b.items.length} screens — switch with the tabs` };
+    case 'image': return { title: b.alt, desc: b.caption };
+    case 'gallery': return { title: b.images.map((i) => i.alt).join(' · '), desc: b.caption };
+    case 'compare': return { title: `${b.before.label} vs ${b.after.label}`, desc: b.caption ?? 'Drag to compare' };
+    case 'phones': return { title: 'App screens', desc: b.caption };
+    default: return { title: '', desc: undefined };
+  }
+};
 ---
 
-<section id={id} class="case-section" data-section data-title={title} aria-labelledby={`h-${id}`}>
+<section id={id} class="case-section" data-section data-active="0" data-tracked={tracked ? '' : undefined} data-paired={paired ? '' : undefined} data-title={title} aria-labelledby={`h-${id}`}>
   <!-- Statement band -->
   <div class="band band--rule-bottom">
     <div class="band__column rule-band">
@@ -39,10 +68,10 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       {media.length > 0 && (
         <div class="media-col">
           <div class="media-stick">
-            {media.map((b) => {
+            {media.map((b, mk) => {
               if (b.type === 'image')
                 return (
-                  <figure class="m-fig reveal">
+                  <figure class="m-fig reveal" data-mk={mk}>
                     <div class:list={['m-frame', { tint: b.tint || b.frame === 'browser' }]}>
                       {b.frame === 'browser' && <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>}
                       <img src={b.src} alt={b.alt} loading="lazy" decoding="async" />
@@ -52,7 +81,7 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 );
               if (b.type === 'gallery')
                 return (
-                  <figure class="m-fig reveal">
+                  <figure class="m-fig reveal" data-mk={mk}>
                     <div class={`m-gal g-${b.images.length > 2 ? 3 : 2}`}>
                       {b.images.map((im) => <img src={im.src} alt={im.alt} loading="lazy" decoding="async" />)}
                     </div>
@@ -61,11 +90,11 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 );
               if (b.type === 'phones')
                 return (
-                  <figure class="m-fig reveal"><div class="m-phones">{b.screens.map((s) => <div class="ph"><img src={s.src} alt={s.alt} loading="lazy" /></div>)}</div></figure>
+                  <figure class="m-fig reveal" data-mk={mk}><div class="m-phones">{b.screens.map((s) => <div class="ph"><img src={s.src} alt={s.alt} loading="lazy" /></div>)}</div></figure>
                 );
               if (b.type === 'compare')
                 return (
-                  <figure class="m-fig reveal">
+                  <figure class="m-fig reveal" data-mk={mk}>
                     <div class="compare" data-compare style="--pos:50%">
                       <img src={b.after.src} alt={b.after.label} loading="lazy" />
                       <img class="before" src={b.before.src} alt={b.before.label} loading="lazy" />
@@ -81,7 +110,7 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const u = uid(b.label);
                 const phone = b.items.some((it) => it.phone);
                 return (
-                  <div class:list={['tabs reveal', { 'tabs--phone': phone }]} data-tabs>
+                  <div class:list={['tabs reveal', { 'tabs--phone': phone }]} data-tabs data-mk={mk}>
                     <div class="tablist" role="tablist" aria-label={b.label}>
                       {b.items.map((it, i) => (
                         <button type="button" role="tab" id={`${u}-t${i}`} aria-controls={`${u}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
@@ -115,7 +144,8 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
       <div class="copy-col">
         {lead && <h3 class="label copy-title">{title}</h3>}
-        {copy.map((b) => {
+        {copy.map((b) => (
+          <div class="cp" data-pair={pairOf.get(b)}>{(() => {
           switch (b.type) {
             case 'p':
               return <p class="p reveal" set:html={inline(b.text)} />;
@@ -180,7 +210,26 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
             default:
               return null;
           }
-        })}
+        })()}</div>
+        ))}
+        {tracked && (
+          <ol class="track" aria-label={`Images in ${title}`}>
+            {media.map((b, mk) => {
+              const st = stepOf(b);
+              return (
+                <li data-k={mk}>
+                  <button type="button" data-track-go={mk}>
+                    <span class="t-n">{String(mk + 1).padStart(2, '0')}</span>
+                    <span class="t-body">
+                      <span class="t-title">{st.title}</span>
+                      {st.desc && <span class="t-desc"><span>{st.desc}</span></span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </div>
     </div>
   </div>
@@ -252,6 +301,88 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     padding: 74px 80px 80px 55px;
     max-width: 782px;
   }
+  /* Whichever column is shorter stays pinned while the other scrolls by. */
+  .split .copy-col {
+    position: sticky;
+    top: calc(var(--header-total) + 51px - 34px);
+    align-self: start;
+  }
+
+  /* Paired copy: the paragraph for the image on screen stays full strength */
+  .cp { transition: opacity 0.45s var(--ease-out); }
+  [data-paired] .cp { opacity: 0.32; }
+  [data-paired][data-active='0'] .cp[data-pair='0'],
+  [data-paired][data-active='1'] .cp[data-pair='1'],
+  [data-paired][data-active='2'] .cp[data-pair='2'],
+  [data-paired][data-active='3'] .cp[data-pair='3'],
+  [data-paired][data-active='4'] .cp[data-pair='4'] { opacity: 1; }
+
+  /* Image tracker under the pinned copy */
+  .track {
+    margin-top: 40px !important;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .track li { border-bottom: 1px solid var(--rule); }
+  .track button {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 8px;
+    width: 100%;
+    padding: 16px 0;
+    text-align: left;
+    color: #a3a3a3;
+    transition: color 0.3s;
+  }
+  .track button:hover { color: #696969; }
+  .t-n {
+    position: relative;
+    font-family: var(--caps);
+    font-stretch: 125%;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 22px;
+  }
+  .t-n::after {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    scale: 0;
+    transition: scale 0.35s var(--ease-out);
+  }
+  .t-body { display: grid; }
+  .t-title { font-size: 17px; line-height: 22px; }
+  .t-desc {
+    display: grid;
+    grid-template-rows: 0fr;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--muted);
+    transition: grid-template-rows 0.45s var(--ease-out), opacity 0.3s;
+    opacity: 0;
+  }
+  .t-desc > span { min-height: 0; overflow: hidden; }
+  [data-active='0'] .track li[data-k='0'] button,
+  [data-active='1'] .track li[data-k='1'] button,
+  [data-active='2'] .track li[data-k='2'] button,
+  [data-active='3'] .track li[data-k='3'] button,
+  [data-active='4'] .track li[data-k='4'] button { color: #000; }
+  [data-active='0'] .track li[data-k='0'] .t-n::after,
+  [data-active='1'] .track li[data-k='1'] .t-n::after,
+  [data-active='2'] .track li[data-k='2'] .t-n::after,
+  [data-active='3'] .track li[data-k='3'] .t-n::after,
+  [data-active='4'] .track li[data-k='4'] .t-n::after { scale: 1; }
+  [data-active='0'] .track li[data-k='0'] .t-desc,
+  [data-active='1'] .track li[data-k='1'] .t-desc,
+  [data-active='2'] .track li[data-k='2'] .t-desc,
+  [data-active='3'] .track li[data-k='3'] .t-desc,
+  [data-active='4'] .track li[data-k='4'] .t-desc { grid-template-rows: 1fr; opacity: 1; margin-top: 4px; }
   .close .copy-col {
     max-width: none;
     width: 733px;
@@ -471,6 +602,9 @@ const uid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     .split::before { display: none; }
     .media-col { padding: 24px 16px 0; }
     .media-stick { position: static; }
+    .split .copy-col { position: static; }
+    .track { display: none; }
+    [data-paired] .cp { opacity: 1 !important; }
     .copy-col, .close .copy-col { width: auto; margin: 0; padding: 32px 20px 40px; }
     .p, .bullets { font-size: 18px; line-height: 28px; }
     .tbl th[scope='row'] { width: 38%; font-size: 16px; }

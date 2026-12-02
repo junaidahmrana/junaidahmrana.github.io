@@ -58,6 +58,25 @@ $$('[data-tldr]').forEach((root) => {
   }
 }
 
+/* Image-following copy: mark which media item is mid-screen so the pinned
+   column highlights its paragraph and tracker row. */
+$$('[data-tracked]').forEach((section) => {
+  const items = $$('[data-mk]', section);
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (en.isIntersecting) section.dataset.active = (en.target as HTMLElement).dataset.mk!;
+    }),
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  items.forEach((el) => io.observe(el));
+  $$<HTMLButtonElement>('[data-track-go]', section).forEach((b) =>
+    b.addEventListener('click', () => {
+      const el = items.find((m) => m.dataset.mk === b.dataset.trackGo);
+      el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    }),
+  );
+});
+
 /* Tabs */
 $$('[data-tabs]').forEach((root) => {
   const btns = $$<HTMLButtonElement>('[role="tab"]', root);

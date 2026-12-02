@@ -50,17 +50,42 @@ syncMotionButtons();
     el.dataset.inview = 'false';
     io.observe(el);
   });
-  // Mūsee thumbnail: cycle the centre phone's screens.
-  $$('[data-cycle]').forEach((ph) => {
-    const imgs = $$('img', ph);
-    let i = 0;
-    const stage = ph.closest<HTMLElement>('[data-stage]');
-    setInterval(() => {
-      if (motionPaused() || document.hidden || stage?.dataset.inview !== 'true') return;
-      imgs[i].classList.remove('on');
-      i = (i + 1) % imgs.length;
-      imgs[i].classList.add('on');
-    }, 2600);
+  // Looping thumbnails (Stage.astro): step through the data-loop timings,
+  // hold the rest step when motion is reduced, hurry along while hovered.
+  $$('[data-loop]').forEach((stage) => {
+    if (reduced()) return;
+    const durs = stage.dataset.loop!.split(',').map(Number);
+    const host = stage.closest<HTMLElement>('a, figure') ?? stage;
+    let step = 0;
+    let hover = false;
+    let timer = 0;
+    const set = (i: number) => {
+      step = i;
+      stage.dataset.step = String(i);
+      stage.classList.remove('tick');
+      void stage.offsetWidth;
+      stage.classList.add('tick');
+    };
+    const idle = () => motionPaused() || document.hidden || stage.dataset.inview !== 'true';
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(next, durs[step] * (hover ? 0.5 : 1));
+    };
+    const next = () => {
+      if (idle()) {
+        timer = window.setTimeout(next, 500);
+        return;
+      }
+      set((step + 1) % durs.length);
+      schedule();
+    };
+    host.addEventListener('pointerenter', () => {
+      hover = true;
+      if (!idle()) next();
+    });
+    host.addEventListener('pointerleave', () => (hover = false));
+    set(0);
+    schedule();
   });
 }
 

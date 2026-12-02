@@ -1,5 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Publishes framer-mirror/: a static copy of the Framer portfolio
+# (junaidrana.framer.website). The Astro redesign is parked on the
+# local `eemon-redesign` branch and is not deployed.
+
 on:
   push:
     branches: [main]
@@ -19,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: withastro/action@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
-          node-version: 24
+          path: framer-mirror
 
   deploy:
     needs: build
